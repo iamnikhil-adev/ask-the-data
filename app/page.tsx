@@ -1,69 +1,75 @@
-import Image from "next/image";
+import App from "@/components/App";
+import results from "@/eval/results.json";
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+const STEPS = [
+  ["You ask", "Type a question in plain English."],
+  ["The AI gets the schema", "It sees the table and column names plus a few example values, never the full data."],
+  ["It writes SQL", "The reply is one SQL query and a one-line explanation."],
+  ["A safety check runs", "Only a single read-only SELECT passes. Writes and file reads are blocked."],
+  ["Your browser runs it", "DuckDB runs inside this page. No database server is involved."],
+  ["It fixes itself", "If the query fails, the error goes back to the AI for up to 2 retries."],
+];
+
+type Results = { n: number; first_try?: number; after_repair?: number; by_difficulty?: Record<string, { n: number; first_try: number; after_repair: number }>; failures?: { question: string; reason: string }[] };
 
 export default function Home() {
+  const r = results as Results;
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main>
+      <App />
+      <div className="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-6">
+        <section className="border-t border-line pt-10">
+          <h2 className="font-display text-4xl">How it works</h2>
+          <ol className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} className="flex gap-3">
+                <span className="font-display text-2xl leading-none text-accent">{i + 1}</span>
+                <span><span className="font-semibold">{t}.</span> <span className="text-mute">{d}</span></span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mt-12 border-t border-line pt-10">
+          <h2 className="font-display text-4xl">How accurate is it?</h2>
+          {r.n ? (
+            <>
+              <p className="mt-3 max-w-2xl text-mute">
+                A test of {r.n} questions about this database, each with a hand-written correct query. A question counts as right when the AI&apos;s query returns the same rows as the correct one.
+              </p>
+              <div className="mt-5 overflow-x-auto rounded-lg border border-line bg-card">
+                <table className="tbl w-full border-collapse text-sm">
+                  <thead><tr><th>Difficulty</th><th>Questions</th><th>Right first try</th><th>Right after auto-fix</th></tr></thead>
+                  <tbody>
+                    {Object.entries(r.by_difficulty ?? {}).map(([k, v]) => (
+                      <tr key={k}><td className="capitalize">{k}</td><td>{v.n}</td><td>{pct(v.first_try)}</td><td>{pct(v.after_repair)}</td></tr>
+                    ))}
+                    <tr className="font-semibold"><td>All</td><td>{r.n}</td><td>{pct(r.first_try ?? 0)}</td><td>{pct(r.after_repair ?? 0)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              {!!r.failures?.length && (
+                <details className="mt-4">
+                  <summary className="cursor-pointer text-sm font-semibold">Questions it got wrong</summary>
+                  <ul className="mt-2 grid gap-2 text-sm">
+                    {r.failures.slice(0, 5).map((f) => (
+                      <li key={f.question}><span className="font-semibold">{f.question}</span> <span className="text-mute">{f.reason}</span></li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </>
+          ) : (
+            <p className="mt-3 text-mute">The accuracy test has not been run yet.</p>
+          )}
+        </section>
+
+        <footer className="mt-12 border-t border-line pt-6 text-sm text-mute">
+          Chinook is a sample database of a fictional music store.
+        </footer>
+      </div>
+    </main>
   );
 }

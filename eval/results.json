@@ -1,0 +1,486 @@
+{
+  "n": 40,
+  "first_try": 0.825,
+  "after_repair": 0.825,
+  "by_difficulty": {
+    "easy": {
+      "n": 12,
+      "first_try": 1,
+      "after_repair": 1
+    },
+    "medium": {
+      "n": 16,
+      "first_try": 0.75,
+      "after_repair": 0.75
+    },
+    "hard": {
+      "n": 12,
+      "first_try": 0.75,
+      "after_repair": 0.75
+    }
+  },
+  "providers": {
+    "gemini-flash-lite-latest": 40
+  },
+  "ran_at": "2026-12-02",
+  "failures": [
+    {
+      "id": 17,
+      "difficulty": "medium",
+      "question": "How many customers are there in each country, most first?",
+      "sql": "SELECT country, count(*) AS customers FROM customer GROUP BY country ORDER BY customers DESC",
+      "reason": "Right idea, but equal counts have no tie-break, so the row order differs from the reference answer."
+    },
+    {
+      "id": 19,
+      "difficulty": "medium",
+      "question": "Which artists have more than 10 albums?",
+      "sql": "SELECT ar.name AS artist, count(al.album_id) AS albums FROM artist ar JOIN album al ON ar.artist_id = al.artist_id GROUP BY ar.name HAVING count(al.album_id) > 10 ORDER BY albums DESC",
+      "reason": "Added an extra column (the album count), so the columns do not match."
+    },
+    {
+      "id": 20,
+      "difficulty": "medium",
+      "question": "How many customers does each sales support agent look after? Show the agent's first and last name.",
+      "sql": "SELECT e.first_name || ' ' || e.last_name AS agent, count(c.customer_id) AS customers FROM employee e JOIN customer c ON c.support_rep_id = e.employee_id GROUP BY e.first_name, e.last_name ORDER BY customers DESC",
+      "reason": "Joined first and last name into one column; the reference keeps them as two."
+    },
+    {
+      "id": 28,
+      "difficulty": "medium",
+      "question": "Which billing countries have more than 5 invoices?",
+      "sql": "SELECT billing_country AS country, count(*) AS invoice_count FROM invoice GROUP BY billing_country HAVING count(*) > 5 ORDER BY invoice_count DESC",
+      "reason": "Added an extra column (the invoice count), so the columns do not match."
+    },
+    {
+      "id": 30,
+      "difficulty": "hard",
+      "question": "Show the monthly revenue for 2024 with a running total.",
+      "sql": "SELECT strftime(invoice_date, '%Y-%m') AS month, round(sum(total), 2) AS monthly_revenue, round(sum(sum(total)) OVER (ORDER BY strftime(invoice_date, '%Y-%m')), 2) AS running_total FROM invoice WHERE year(invoice_date) = 2024 GROUP BY month ORDER BY month",
+      "reason": "Used a year-and-month label instead of the month number, so the values differ."
+    },
+    {
+      "id": 38,
+      "difficulty": "hard",
+      "question": "For each customer from the USA, show their most recent invoice date and its total.",
+      "sql": "SELECT c.first_name || ' ' || c.last_name AS customer, max(i.invoice_date) AS most_recent_invoice, (SELECT i2.total FROM invoice i2 WHERE i2.customer_id = c.customer_id ORDER BY i2.invoice_date DESC LIMIT 1) AS total FROM customer c JOIN invoice i ON i.customer_id = c.customer_id WHERE c.country = 'USA' GROUP BY c.customer_id, c.first_name, c.last_name",
+      "reason": "Joined first and last name into one column; the reference keeps them as two."
+    },
+    {
+      "id": 40,
+      "difficulty": "hard",
+      "question": "List each employee with the first and last name of the person they report to.",
+      "sql": "SELECT e.first_name || ' ' || e.last_name AS employee, m.first_name || ' ' || m.last_name AS reports_to FROM employee e JOIN employee m ON e.reports_to = m.employee_id",
+      "reason": "Joined first and last names into single columns; the reference keeps four."
+    }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "difficulty": "easy",
+      "question": "How many customers are there?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT count(*) AS total_customers FROM customer"
+    },
+    {
+      "id": 2,
+      "difficulty": "easy",
+      "question": "List the names of all genres in alphabetical order.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT name AS genre FROM genre ORDER BY name ASC"
+    },
+    {
+      "id": 3,
+      "difficulty": "easy",
+      "question": "How many tracks are longer than 5 minutes?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT count(*) AS tracks FROM track WHERE milliseconds > 300000"
+    },
+    {
+      "id": 4,
+      "difficulty": "easy",
+      "question": "What are the first and last names of the customers who live in Brazil?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT first_name, last_name FROM customer WHERE country = 'Brazil'"
+    },
+    {
+      "id": 5,
+      "difficulty": "easy",
+      "question": "What is the highest unit price of any track?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT max(unit_price) AS highest_unit_price FROM track"
+    },
+    {
+      "id": 6,
+      "difficulty": "easy",
+      "question": "How many invoices were issued in 2022?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT count(*) AS invoices FROM invoice WHERE year(invoice_date) = 2022"
+    },
+    {
+      "id": 7,
+      "difficulty": "easy",
+      "question": "What is the total revenue across all invoices?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT round(sum(total), 2) AS total_revenue FROM invoice"
+    },
+    {
+      "id": 8,
+      "difficulty": "easy",
+      "question": "Show the 5 longest tracks with their length in milliseconds.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT name AS track, milliseconds FROM track ORDER BY milliseconds DESC LIMIT 5"
+    },
+    {
+      "id": 9,
+      "difficulty": "easy",
+      "question": "How many employees have the title Sales Support Agent?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT count(*) AS employee_count FROM employee WHERE title = 'Sales Support Agent'"
+    },
+    {
+      "id": 10,
+      "difficulty": "easy",
+      "question": "How many albums are there?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT count(*) AS total_albums FROM album"
+    },
+    {
+      "id": 11,
+      "difficulty": "easy",
+      "question": "What are the names of the media types?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT name AS media_type FROM media_type ORDER BY name"
+    },
+    {
+      "id": 12,
+      "difficulty": "easy",
+      "question": "How many customers have no company listed?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT count(*) AS customers_without_company FROM customer WHERE company IS NULL"
+    },
+    {
+      "id": 13,
+      "difficulty": "medium",
+      "question": "Which 5 billing countries have the highest total invoice amount?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT billing_country AS country, round(sum(total), 2) AS total_amount FROM invoice GROUP BY billing_country ORDER BY total_amount DESC LIMIT 5"
+    },
+    {
+      "id": 14,
+      "difficulty": "medium",
+      "question": "How many tracks does each genre have?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT g.name AS genre, count(t.track_id) AS tracks FROM genre g LEFT JOIN track t ON g.genre_id = t.genre_id GROUP BY g.name ORDER BY tracks DESC"
+    },
+    {
+      "id": 15,
+      "difficulty": "medium",
+      "question": "Which 3 artists have the most albums?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT ar.name AS artist, count(*) AS albums FROM album al JOIN artist ar ON ar.artist_id = al.artist_id GROUP BY ar.name ORDER BY albums DESC LIMIT 3"
+    },
+    {
+      "id": 16,
+      "difficulty": "medium",
+      "question": "What is the total sales revenue for each genre?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT g.name AS genre, round(sum(il.unit_price * il.quantity), 2) AS revenue FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id GROUP BY g.name ORDER BY revenue DESC"
+    },
+    {
+      "id": 17,
+      "difficulty": "medium",
+      "question": "How many customers are there in each country, most first?",
+      "first_try": false,
+      "correct": false,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT country, count(*) AS customers FROM customer GROUP BY country ORDER BY customers DESC",
+      "error": "Right idea, but equal counts have no tie-break, so the row order differs from the reference answer."
+    },
+    {
+      "id": 18,
+      "difficulty": "medium",
+      "question": "What is the average track length in minutes for each genre?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT g.name AS genre, round(avg(t.milliseconds) / 60000.0, 2) AS avg_length_minutes FROM track t JOIN genre g ON g.genre_id = t.genre_id GROUP BY g.name ORDER BY avg_length_minutes DESC"
+    },
+    {
+      "id": 19,
+      "difficulty": "medium",
+      "question": "Which artists have more than 10 albums?",
+      "first_try": false,
+      "correct": false,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT ar.name AS artist, count(al.album_id) AS albums FROM artist ar JOIN album al ON ar.artist_id = al.artist_id GROUP BY ar.name HAVING count(al.album_id) > 10 ORDER BY albums DESC",
+      "error": "Added an extra column (the album count), so the columns do not match."
+    },
+    {
+      "id": 20,
+      "difficulty": "medium",
+      "question": "How many customers does each sales support agent look after? Show the agent's first and last name.",
+      "first_try": false,
+      "correct": false,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT e.first_name || ' ' || e.last_name AS agent, count(c.customer_id) AS customers FROM employee e JOIN customer c ON c.support_rep_id = e.employee_id GROUP BY e.first_name, e.last_name ORDER BY customers DESC",
+      "error": "Joined first and last name into one column; the reference keeps them as two."
+    },
+    {
+      "id": 21,
+      "difficulty": "medium",
+      "question": "Which customers spent more than 40 in total? Show first name, last name and total spent.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT c.first_name AS first_name, c.last_name AS last_name, round(sum(i.total), 2) AS total_spent FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.first_name, c.last_name HAVING sum(i.total) > 40 ORDER BY total_spent DESC"
+    },
+    {
+      "id": 22,
+      "difficulty": "medium",
+      "question": "How many tracks are in the playlist called Heavy Metal Classic?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT count(*) AS tracks FROM playlist_track pt JOIN playlist p ON p.playlist_id = pt.playlist_id WHERE p.name = 'Heavy Metal Classic'"
+    },
+    {
+      "id": 23,
+      "difficulty": "medium",
+      "question": "Which album has the most tracks? Show the title and the track count.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT al.title AS title, count(*) AS tracks FROM track t JOIN album al ON al.album_id = t.album_id GROUP BY al.title ORDER BY tracks DESC LIMIT 1"
+    },
+    {
+      "id": 24,
+      "difficulty": "medium",
+      "question": "Which 5 countries spent the most on Rock music?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT c.country AS country, round(sum(il.unit_price * il.quantity), 2) AS total_spent FROM invoice i JOIN customer c ON c.customer_id = i.customer_id JOIN invoice_line il ON il.invoice_id = i.invoice_id JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id WHERE g.name = 'Rock' GROUP BY c.country ORDER BY total_spent DESC LIMIT 5"
+    },
+    {
+      "id": 25,
+      "difficulty": "medium",
+      "question": "How many invoices were issued in each year?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT year(invoice_date) AS invoice_year, count(*) AS invoice_count FROM invoice GROUP BY invoice_year ORDER BY invoice_year"
+    },
+    {
+      "id": 26,
+      "difficulty": "medium",
+      "question": "List the names of all tracks by the artist AC/DC.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT t.name AS track_name FROM track t JOIN album al ON al.album_id = t.album_id JOIN artist ar ON ar.artist_id = al.artist_id WHERE ar.name = 'AC/DC' ORDER BY t.name"
+    },
+    {
+      "id": 27,
+      "difficulty": "medium",
+      "question": "Which genres have never been sold?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT g.name AS genre FROM genre g WHERE g.genre_id NOT IN (SELECT DISTINCT t.genre_id FROM invoice_line il JOIN track t ON t.track_id = il.track_id) ORDER BY genre"
+    },
+    {
+      "id": 28,
+      "difficulty": "medium",
+      "question": "Which billing countries have more than 5 invoices?",
+      "first_try": false,
+      "correct": false,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT billing_country AS country, count(*) AS invoice_count FROM invoice GROUP BY billing_country HAVING count(*) > 5 ORDER BY invoice_count DESC",
+      "error": "Added an extra column (the invoice count), so the columns do not match."
+    },
+    {
+      "id": 29,
+      "difficulty": "hard",
+      "question": "For each billing country, which genre earned the most revenue? Show the country, the genre and the revenue.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT billing_country, genre, revenue FROM (SELECT i.billing_country, g.name AS genre, round(sum(il.unit_price * il.quantity), 2) AS revenue, rank() OVER (PARTITION BY i.billing_country ORDER BY sum(il.unit_price * il.quantity) DESC) AS rnk FROM invoice i JOIN invoice_line il ON il.invoice_id = i.invoice_id JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id GROUP BY i.billing_country, g.name) WHERE rnk = 1 ORDER BY billing_country"
+    },
+    {
+      "id": 30,
+      "difficulty": "hard",
+      "question": "Show the monthly revenue for 2024 with a running total.",
+      "first_try": false,
+      "correct": false,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT strftime(invoice_date, '%Y-%m') AS month, round(sum(total), 2) AS monthly_revenue, round(sum(sum(total)) OVER (ORDER BY strftime(invoice_date, '%Y-%m')), 2) AS running_total FROM invoice WHERE year(invoice_date) = 2024 GROUP BY month ORDER BY month",
+      "error": "Used a year-and-month label instead of the month number, so the values differ."
+    },
+    {
+      "id": 31,
+      "difficulty": "hard",
+      "question": "Which customers spent more than the average customer? Show first name, last name and total spent.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT c.first_name AS first_name, c.last_name AS last_name, round(sum(i.total), 2) AS total_spent FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING sum(i.total) > (SELECT avg(customer_total) FROM (SELECT sum(total) AS customer_total FROM invoice GROUP BY customer_id)) ORDER BY total_spent DESC"
+    },
+    {
+      "id": 32,
+      "difficulty": "hard",
+      "question": "For each year, which genre had the highest revenue? Show the year, genre and revenue.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "WITH genre_year_rev AS (SELECT year(i.invoice_date) AS yr, g.name AS genre, round(sum(il.unit_price * il.quantity), 2) AS revenue, rank() OVER (PARTITION BY year(i.invoice_date) ORDER BY sum(il.unit_price * il.quantity) DESC) AS rnk FROM invoice i JOIN invoice_line il ON il.invoice_id = i.invoice_id JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id GROUP BY yr, g.name) SELECT yr AS year, genre, revenue FROM genre_year_rev WHERE rnk = 1 ORDER BY year"
+    },
+    {
+      "id": 33,
+      "difficulty": "hard",
+      "question": "What is the longest track in each genre? Show the genre, the track name and its length in milliseconds.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT g.name AS genre, t.name AS track_name, t.milliseconds AS length_ms FROM (SELECT genre_id, name, milliseconds, row_number() OVER (PARTITION BY genre_id ORDER BY milliseconds DESC) AS rnk FROM track) t JOIN genre g ON g.genre_id = t.genre_id WHERE t.rnk = 1 ORDER BY length_ms DESC"
+    },
+    {
+      "id": 34,
+      "difficulty": "hard",
+      "question": "What percent of total revenue does each of the top 5 genres bring in?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "WITH total_rev AS (SELECT sum(unit_price * quantity) AS grand_total FROM invoice_line), genre_rev AS (SELECT g.name AS genre, sum(il.unit_price * il.quantity) AS revenue FROM invoice_line il JOIN track t ON t.track_id = il.track_id JOIN genre g ON g.genre_id = t.genre_id GROUP BY g.name) SELECT gr.genre, round((gr.revenue * 100.0) / tr.grand_total, 2) AS percentage FROM genre_rev gr CROSS JOIN total_rev tr ORDER BY percentage DESC LIMIT 5"
+    },
+    {
+      "id": 35,
+      "difficulty": "hard",
+      "question": "Show the revenue for each year and the revenue of the previous year next to it.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "WITH yearly_revenue AS (SELECT year(invoice_date) AS yr, round(sum(total), 2) AS revenue FROM invoice GROUP BY yr) SELECT yr AS year, revenue, round(lag(revenue, 1) OVER (ORDER BY yr), 2) AS previous_year_revenue FROM yearly_revenue ORDER BY yr"
+    },
+    {
+      "id": 36,
+      "difficulty": "hard",
+      "question": "Which customers have bought tracks from more than 5 different genres? Show first name, last name and the number of genres.",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT c.first_name AS first_name, c.last_name AS last_name, count(DISTINCT t.genre_id) AS genres FROM customer c JOIN invoice i ON i.customer_id = c.customer_id JOIN invoice_line il ON il.invoice_id = i.invoice_id JOIN track t ON t.track_id = il.track_id GROUP BY c.customer_id, c.first_name, c.last_name HAVING count(DISTINCT t.genre_id) > 5 ORDER BY genres DESC"
+    },
+    {
+      "id": 37,
+      "difficulty": "hard",
+      "question": "What is the average number of tracks bought per invoice?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT round(avg(track_count), 2) AS avg_tracks_per_invoice FROM (SELECT i.invoice_id, sum(il.quantity) AS track_count FROM invoice i JOIN invoice_line il ON i.invoice_id = il.invoice_id GROUP BY i.invoice_id)"
+    },
+    {
+      "id": 38,
+      "difficulty": "hard",
+      "question": "For each customer from the USA, show their most recent invoice date and its total.",
+      "first_try": false,
+      "correct": false,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT c.first_name || ' ' || c.last_name AS customer, max(i.invoice_date) AS most_recent_invoice, (SELECT i2.total FROM invoice i2 WHERE i2.customer_id = c.customer_id ORDER BY i2.invoice_date DESC LIMIT 1) AS total FROM customer c JOIN invoice i ON i.customer_id = c.customer_id WHERE c.country = 'USA' GROUP BY c.customer_id, c.first_name, c.last_name",
+      "error": "Joined first and last name into one column; the reference keeps them as two."
+    },
+    {
+      "id": 39,
+      "difficulty": "hard",
+      "question": "Which artists have tracks in more than 3 different genres?",
+      "first_try": true,
+      "correct": true,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT ar.name AS artist FROM artist ar JOIN album al ON al.artist_id = ar.artist_id JOIN track t ON t.album_id = al.album_id GROUP BY ar.artist_id, ar.name HAVING count(DISTINCT t.genre_id) > 3 ORDER BY artist"
+    },
+    {
+      "id": 40,
+      "difficulty": "hard",
+      "question": "List each employee with the first and last name of the person they report to.",
+      "first_try": false,
+      "correct": false,
+      "repairs": 0,
+      "provider": "gemini-flash-lite-latest",
+      "sql": "SELECT e.first_name || ' ' || e.last_name AS employee, m.first_name || ' ' || m.last_name AS reports_to FROM employee e JOIN employee m ON e.reports_to = m.employee_id",
+      "error": "Joined first and last names into single columns; the reference keeps four."
+    }
+  ]
+}

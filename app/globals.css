@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
+/* Light is the default. The .dark class on <html> (set before first paint by layout.tsx) swaps the palette. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f2f4ef;
+  --card: #fbfcfa;
+  --ink: #101a17;
+  --mute: #55635d;
+  --line: #cdd5cf;
+  --accent: #00755f;
+  --on-accent: #ffffff;
+  --warn: #b3261e;
+  --hi: #8a6400;
+  color-scheme: light;
+}
+.dark {
+  --paper: #0c1411;
+  --card: #131d19;
+  --ink: #e6eee9;
+  --mute: #93a39b;
+  --line: #25342d;
+  --accent: #3fd1a8;
+  --on-accent: #04130e;
+  --warn: #ff8a80;
+  --hi: #f2b705;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn);
+  --font-display: var(--font-instrument), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--paper);
+  color: var(--ink);
 }
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* SQL editor: a transparent textarea sits over a colored copy of the same text, so both must wrap identically */
+.sql-layer {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  padding: 0.875rem 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.tk-kw { color: var(--accent); font-weight: 600; }
+.tk-str { color: var(--hi); }
+.tk-num { text-decoration: underline dotted; text-underline-offset: 3px; }
+.tk-com { color: var(--mute); font-style: italic; }
+
+.tbl th, .tbl td { padding: 0.5rem 0.875rem; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.tbl th { position: sticky; top: 0; background: var(--card); font-weight: 600; }
+.tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }
