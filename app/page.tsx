@@ -1,4 +1,5 @@
 import App from "@/components/App";
+import { Reveal } from "@/components/Reveal";
 import results from "@/eval/results.json";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -21,18 +22,18 @@ export default function Home() {
       <App />
       <div className="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-6">
         <section className="border-t border-line pt-10">
-          <h2 className="font-display text-4xl">How it works</h2>
-          <ol className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          <Reveal><h2 className="font-display text-4xl">How it works</h2></Reveal>
+          <ol className="mt-5 grid gap-4 sm:grid-cols-2">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="flex gap-3">
+              <Reveal as="li" key={t} delay={(i % 2) * 0.08 + Math.floor(i / 2) * 0.06} className="flex gap-3 rounded-lg border border-line bg-card p-4 transition-colors hover:border-accent">
                 <span className="font-display text-2xl leading-none text-accent">{i + 1}</span>
                 <span><span className="font-semibold">{t}.</span> <span className="text-mute">{d}</span></span>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </section>
 
-        <section className="mt-12 border-t border-line pt-10">
+        <Reveal className="mt-12 border-t border-line pt-10">
           <h2 className="font-display text-4xl">How accurate is it?</h2>
           {r.n ? (
             <>
@@ -64,11 +65,11 @@ export default function Home() {
           ) : (
             <p className="mt-3 text-mute">The accuracy test has not been run yet.</p>
           )}
-        </section>
+        </Reveal>
 
-        <footer className="mt-12 border-t border-line pt-6 text-sm text-mute">
+        <Reveal><footer className="mt-12 border-t border-line pt-6 text-sm text-mute">
           Chinook is a sample database of a fictional music store.
-        </footer>
+        </footer></Reveal>
       </div>
     </main>
   );

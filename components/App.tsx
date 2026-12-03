@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { ArrowRight, Check, Loader2, Moon, Sun, Upload } from "lucide-react";
 import { guard } from "@/lib/guard";
 import { schemaText, type Table } from "@/lib/schema";
@@ -45,6 +45,7 @@ export default function App() {
   const [sendValues, setSendValues] = useState(false);
   const [uploadNote, setUploadNote] = useState("");
   const [finished, setFinished] = useState(false);
+  const [runNo, setRunNo] = useState(0); // remounts table and chart so they animate in for every new result
 
   useEffect(() => {
     try { setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]")); } catch {}
@@ -87,7 +88,7 @@ export default function App() {
       const out = d.guardError ? { error: d.guardError as string } : await execute(d.sql);
       if (id !== reqId.current) return;
       if (out.result) {
-        setResult(out.result); setRepairs(attempt); setPhase("idle"); setFinished(true);
+        setResult(out.result); setRunNo((n) => n + 1); setRepairs(attempt); setPhase("idle"); setFinished(true);
         const next = [q, ...history.filter((h) => h !== q)].slice(0, 10);
         setHistory(next); localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
         return;
@@ -104,7 +105,7 @@ export default function App() {
     setPhase("running"); setError(""); setRepairs(0); setFinished(false);
     const out = await execute(sql);
     if (id !== reqId.current) return;
-    if (out.result) { setResult(out.result); setFinished(true); } else setError(out.error!);
+    if (out.result) { setResult(out.result); setRunNo((n) => n + 1); setFinished(true); } else setError(out.error!);
     setPhase("idle");
   }
 
@@ -119,29 +120,48 @@ export default function App() {
     }
   }
 
-  const toggleTheme = () => {
-    const dark = document.documentElement.classList.toggle("dark");
-    localStorage.setItem("atd-theme", dark ? "dark" : "light");
+  /** The new theme spreads out in a circle from the button. Falls back to an instant switch without View Transitions or with reduced motion. */
+  const toggleTheme = (e: React.MouseEvent) => {
+    const flip = () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("atd-theme", dark ? "dark" : "light");
+    };
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return flip();
+    const { clientX: x, clientY: y } = e;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(flip).ready.then(() =>
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+      ),
+    );
   };
 
   const step = phase === "writing" ? 0 : phase === "running" ? 1 : 2;
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6">
       <header className="flex items-center justify-between">
         <p className="font-display text-2xl">Ask the Data</p>
-        <button onClick={toggleTheme} aria-label="Switch light and dark theme" className="rounded-md border border-line p-2 hover:bg-card">
-          <Moon size={16} className="dark:hidden" aria-hidden /><Sun size={16} className="hidden dark:block" aria-hidden />
+        <button onClick={toggleTheme} aria-label="Switch light and dark theme" className="group rounded-md border border-line p-2 transition-colors hover:border-accent hover:bg-card">
+          <Moon size={16} className="transition-transform duration-500 group-hover:-rotate-12 dark:hidden" aria-hidden /><Sun size={16} className="hidden transition-transform duration-500 group-hover:rotate-90 dark:block" aria-hidden />
         </button>
       </header>
 
       <section className="pt-14 sm:pt-20">
-        <h1 className="font-display text-5xl leading-[1.05] sm:text-7xl">Ask your data a question.</h1>
-        <p className="mt-4 max-w-xl text-lg text-mute">Type it in plain English. An AI writes the SQL, your browser runs it, and you see the answer as a table and a chart.</p>
+        <h1 className="font-display text-5xl leading-[1.05] sm:text-7xl">
+          {"Ask your data a question.".split(" ").map((w, i) => (
+            <motion.span key={i} className="inline-block" initial={{ opacity: 0, y: 24, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.7, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}>
+              {w}&nbsp;
+            </motion.span>
+          ))}
+        </h1>
+        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.45 }} className="mt-4 max-w-xl text-lg text-mute">Type it in plain English. An AI writes the SQL, your browser runs it, and you see the answer as a table and a chart.</motion.p>
 
-        <form onSubmit={(e) => { e.preventDefault(); ask(question); }} className="mt-8">
+        <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6, ease: [0.22, 1, 0.36, 1] }} onSubmit={(e) => { e.preventDefault(); ask(question); }} className="mt-8">
           <label htmlFor="q" className="sr-only">Your question</label>
-          <div className="rounded-xl border-2 border-ink bg-card focus-within:border-accent">
+          <div className="rounded-xl border-2 border-ink bg-card shadow-[0_0_0_0_var(--accent)] transition-[border-color,box-shadow] duration-300 focus-within:border-accent focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_22%,transparent)]">
             <textarea
               id="q" rows={2} maxLength={500} value={question} onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(question); } }}
@@ -152,16 +172,16 @@ export default function App() {
               <span className="text-sm text-mute" aria-live="polite">
                 {dbError ? <span className="text-warn">The database could not start: {dbError}</span> : ready ? `Database ready, ${tables.filter((t) => t.name !== "uploaded").length} tables` : "Loading the database…"}
               </span>
-              <button type="submit" disabled={!ready || busy || !question.trim()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent disabled:opacity-50">
+              <button type="submit" disabled={!ready || busy || !question.trim()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent transition-transform hover:-translate-y-px active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0">
                 {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <ArrowRight size={16} aria-hidden />} Ask
               </button>
             </div>
           </div>
-        </form>
+        </motion.form>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {SUGGESTIONS.map((s) => (
-            <button key={s} onClick={() => ask(s)} disabled={!ready || busy} className="rounded-full border border-line px-3 py-1.5 text-left text-sm hover:bg-card disabled:opacity-50">{s}</button>
+          {SUGGESTIONS.map((s, i) => (
+            <motion.button key={s} onClick={() => ask(s)} disabled={!ready || busy} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.75 + i * 0.05 }} className="rounded-full border border-line px-3 py-1.5 text-left text-sm transition-colors hover:border-accent hover:bg-card disabled:opacity-50">{s}</motion.button>
           ))}
         </div>
 
@@ -191,15 +211,32 @@ export default function App() {
       </section>
 
       <section className="mt-12" aria-live="polite">
-        {busy && (
-          <ol className="flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Progress">
-            {STEPS.map((s, i) => (
-              <li key={s} className={i === step ? "font-semibold text-accent" : i < step ? "text-mute" : "text-mute opacity-60"}>
-                {i < step ? <Check size={13} className="mr-1 inline" aria-hidden /> : null}{s}{i === step ? "…" : ""}
-              </li>
-            ))}
-          </ol>
-        )}
+        <AnimatePresence>
+          {busy && (
+            <motion.div key="progress" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+              <ol className="flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Progress">
+                {STEPS.map((s, i) => (
+                  <li key={s} className={`inline-flex items-center gap-1.5 transition-colors duration-300 ${i === step ? "font-semibold text-accent" : i < step ? "text-mute" : "text-mute opacity-60"}`}>
+                    {i < step ? (
+                      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}><Check size={13} aria-hidden /></motion.span>
+                    ) : i === step ? (
+                      <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
+                    ) : null}
+                    {s}{i === step ? "…" : ""}
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">
+                <motion.div className="h-full rounded-full bg-accent" initial={{ width: "4%" }} animate={{ width: step === 0 ? "45%" : "85%" }} transition={{ duration: step === 0 ? 2.5 : 0.8, ease: "easeOut" }} />
+              </div>
+              {!sql && (
+                <div className="mt-5 grid gap-2" aria-hidden>
+                  {[90, 70, 80].map((w, i) => <div key={i} className="h-4 animate-pulse rounded bg-line" style={{ width: `${w}%`, animationDelay: `${i * 120}ms` }} />)}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
         {error && <p role="alert" className="mt-3 rounded-lg border border-warn px-4 py-3 text-warn">{error}</p>}
         {!error && !busy && explanation && !sql && <p className="mt-3 rounded-lg border border-line bg-card px-4 py-3">{explanation}</p>}
 
@@ -211,13 +248,14 @@ export default function App() {
               {demo && <span className="ml-2 rounded-full border border-line px-2 py-0.5 align-middle text-xs text-mute">demo mode</span>}
             </p>
             <SqlBox value={sql} onChange={setSql} onRun={runEdited} busy={busy} />
-            {result && <ResultTable result={result} />}
-            {result && <ResultChart result={result} chart={chart} />}
+            {result && <ResultTable key={`t${runNo}`} result={result} />}
+            {result && <ResultChart key={`c${runNo}`} result={result} chart={chart} />}
           </motion.div>
         )}
       </section>
 
       {ready && <div className="mt-12"><SchemaPanel tables={tables} /></div>}
     </div>
+    </MotionConfig>
   );
 }

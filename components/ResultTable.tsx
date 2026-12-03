@@ -20,7 +20,7 @@ function download(r: Result) {
 export function ResultTable({ result }: { result: Result }) {
   const { columns, rows, truncated } = result;
   return (
-    <div className="rounded-lg border border-line bg-card">
+    <div className="rise-in rounded-lg border border-line bg-card">
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
         <h3 className="text-sm font-semibold">
           Result <span className="font-normal text-mute">{rows.length}{truncated ? "+" : ""} {rows.length === 1 ? "row" : "rows"}</span>
@@ -37,7 +37,7 @@ export function ResultTable({ result }: { result: Result }) {
           </thead>
           <tbody>
             {rows.slice(0, SHOWN).map((row, i) => (
-              <tr key={i}>
+              <tr key={i} className="row-in" style={{ animationDelay: `${Math.min(i, 20) * 25}ms` }}>
                 {row.map((v, j) => (
                   <td key={j} className={typeof v === "number" ? "num" : ""}>{v === null ? <span className="text-mute">null</span> : String(v)}</td>
                 ))}
