@@ -38,3 +38,11 @@ test("non-select and empty are rejected", () => {
   bad("-- only a comment");
   bad("EXPLAIN SELECT 1");
 });
+test("file paths in double quotes and string-built SQL are rejected", () => {
+  bad('SELECT * FROM "https://example.com/a"');
+  bad('SELECT * FROM "data.parquet"');
+  bad("SELECT * FROM query('DROP TABLE t')");
+  bad("SELECT * FROM query_table('t')");
+  bad("SELECT * FROM parquet_scan('x')");
+  bad("SELECT getenv('HOME')");
+});

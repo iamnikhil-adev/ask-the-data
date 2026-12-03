@@ -1,7 +1,8 @@
 export type Guarded = { ok: true; sql: string } | { ok: false; reason: string };
 
 const BANNED = "INSERT UPDATE DELETE DROP ALTER CREATE ATTACH DETACH COPY EXPORT IMPORT INSTALL LOAD PRAGMA SET CALL CHECKPOINT VACUUM".split(" ");
-const FILE_FUNCS = /\b(read_\w+|glob|parquet_scan|sniff_csv)\b/i;
+// query()/query_table() run SQL built from strings, so they could rebuild any banned statement; *_scan and read_* read files.
+const FILE_FUNCS = /\b(read_\w+|\w+_scan|glob|sniff_csv|query|query_table|getenv|current_setting)\b/i;
 const BAD_LITERAL = /:\/\/|\.(csv|parquet|json)$/i;
 
 /** One pass over the SQL. Drops comments. `masked` also blanks string literals and quoted names so keyword checks only see real code. */
@@ -23,7 +24,7 @@ function scan(sql: string) {
     } else if (c === "'" || c === '"') {
       let j = i + 1;
       while (j < sql.length && !(sql[j] === c && sql[j + 1] !== c)) j += sql[j] === c ? 2 : 1;
-      if (c === "'") literals.push(sql.slice(i + 1, j).replace(/''/g, "'"));
+      literals.push(sql.slice(i + 1, j).replace(new RegExp(c + c, "g"), c)); // double-quoted names can hold a file path too
       clean += sql.slice(i, j + 1);
       masked += c + c;
       i = j + 1;

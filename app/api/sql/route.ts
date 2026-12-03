@@ -12,7 +12,7 @@ function limited(ip: string) {
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 600_000);
   recent.push(now);
   hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
+  if (hits.size > 5000) hits.delete(hits.keys().next().value!); // drop the oldest, so a flood of fake IPs cannot reset everyone's count
   return recent.length > 10;
 }
 
@@ -40,6 +40,7 @@ export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (limited(ip)) return NextResponse.json({ error: "Too many questions. Wait a few minutes, or edit the SQL yourself." }, { status: 429 });
 
+  if (!req.headers.get("content-type")?.startsWith("application/json")) return NextResponse.json({ error: "Send JSON." }, { status: 415 }); // a cross-site form post must not spend the quota
   const body = await req.json().catch(() => null);
   const question = str(body?.question, 500);
   const schema = str(body?.schema, 12_000);
