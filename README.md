@@ -1,6 +1,6 @@
 # Ask the Data
 
-**Live: LIVE_URL**
+**Live: https://ask-the-data-omega.vercel.app**
 
 Next.js, TypeScript, Tailwind, DuckDB-WASM, free Gemini and Groq models.
 

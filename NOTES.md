@@ -12,6 +12,6 @@
 - Eval run (one full run, no prompt changes after it): 82.5% right first try, 82.5% after auto-fix (33 of 40). The auto-fix loop only repairs queries that fail to run, and none failed, so repair added nothing. The 7 misses all ran but returned a different column shape or order (extra count column, name joined into one column, no tie-break). The strict comparison counts those as wrong on purpose. The plain-English failure reasons in `eval/results.json` were written by hand after reading each SQL; scores are untouched.
 - Free model used for the whole run: gemini-flash-lite-latest (first in the chain, never needed a fallback).
 
-## Needs the user
 
-- **Vercel deploy not done.** `npx vercel deploy --prod --yes` was blocked by the permission classifier, so the site is not live yet. Still to do, in order: (1) run `npx vercel deploy --prod --yes` in this folder (or allow that command); (2) add the keys without printing them: `grep '^GEMINI_API_KEY=' .env.local | cut -d= -f2- | tr -d '\r\n' | npx vercel env add GEMINI_API_KEY production --sensitive` (same for `GROQ_API_KEY`); (3) redeploy; (4) replace `LIVE_URL` at the top of README.md with the production URL; (5) test 5 questions, a CSV upload, 375 px width and dark mode on the live URL.
+
+- Vercel deploy: done. Live at https://ask-the-data-omega.vercel.app with both keys set as sensitive production env vars. Tested live: suggested questions, a top-per-group window query, CSV upload, 375 px width, light and dark mode.
