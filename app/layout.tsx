@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   description: "Type a question. An AI writes the SQL, your browser runs it, and you get a table and a chart. Drop in your own CSV too.",
 };
 
-// Runs before first paint so a dark-mode visitor never sees a light flash. A saved choice wins over the system setting.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("atd-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+// Runs before first paint so nobody sees a flash. Jet black is the default look; a saved "light" choice wins.
+const THEME_SCRIPT = `try{if(localStorage.getItem("atd-theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

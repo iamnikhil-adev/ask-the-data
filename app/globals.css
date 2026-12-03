@@ -5,27 +5,31 @@
 
 /* Light is the default. The .dark class on <html> (set before first paint by layout.tsx) swaps the palette. */
 :root {
-  --paper: #f2f4ef;
-  --card: #fbfcfa;
-  --ink: #101a17;
-  --mute: #55635d;
-  --line: #cdd5cf;
-  --accent: #00755f;
+  /* light: white paper, jet black ink, cerulean actions, neon rose highlights */
+  --paper: #f7f8fa;
+  --card: #ffffff;
+  --ink: #0a0a0a;
+  --mute: #5b6170;
+  --line: #d9dde4;
+  --accent: #0077a8;
   --on-accent: #ffffff;
-  --warn: #b3261e;
-  --hi: #8a6400;
+  --rose: #d6115f;
+  --warn: #c1123f;
+  --hi: #d6115f;
   color-scheme: light;
 }
 .dark {
-  --paper: #0c1411;
-  --card: #131d19;
-  --ink: #e6eee9;
-  --mute: #93a39b;
-  --line: #25342d;
-  --accent: #3fd1a8;
-  --on-accent: #04130e;
-  --warn: #ff8a80;
-  --hi: #f2b705;
+  /* jet black with cerulean blue and neon rose */
+  --paper: #000000;
+  --card: #0c0d10;
+  --ink: #f3f5f8;
+  --mute: #8d94a3;
+  --line: #22252c;
+  --accent: #2aa7e0;
+  --on-accent: #000000;
+  --rose: #ff3d8b;
+  --warn: #ff5c8a;
+  --hi: #ff3d8b;
   color-scheme: dark;
 }
 
@@ -38,6 +42,7 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-warn: var(--warn);
+  --color-rose: var(--rose);
   --font-display: var(--font-instrument), Georgia, serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;

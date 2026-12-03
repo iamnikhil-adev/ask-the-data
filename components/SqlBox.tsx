@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Check, Copy, Play } from "lucide-react";
 
-const KW = "select from where join left right inner outer full cross on group by order having limit offset with as and or not in is null like ilike between case when then else end distinct union all over partition rank row_number dense_rank desc asc count sum avg min max round year month strftime date_trunc cast".split(" ");
+export const KW = "select from where join left right inner outer full cross on group by order having limit offset with as and or not in is null like ilike between case when then else end distinct union all over partition rank row_number dense_rank desc asc count sum avg min max round year month strftime date_trunc cast".split(" ");
 const TOKEN = new RegExp(`('(?:[^']|'')*')|(--[^\\n]*)|\\b(\\d+(?:\\.\\d+)?)\\b|\\b(${KW.join("|")})\\b`, "gi");
 
 // A tiny highlighter: strings, comments, numbers and keywords. Everything else stays plain.

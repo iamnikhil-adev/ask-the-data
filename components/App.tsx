@@ -141,7 +141,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6">
       <header className="flex items-center justify-between">
         <p className="font-display text-2xl">Ask the Data</p>
         <button onClick={toggleTheme} aria-label="Switch light and dark theme" className="group rounded-md border border-line p-2 transition-colors hover:border-accent hover:bg-card">
