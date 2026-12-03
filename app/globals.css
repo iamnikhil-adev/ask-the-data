@@ -5,31 +5,39 @@
 
 /* Light is the default. The .dark class on <html> (set before first paint by layout.tsx) swaps the palette. */
 :root {
-  /* light: white paper, jet black ink, cerulean actions, neon rose highlights */
-  --paper: #f7f8fa;
+  /* light: soft white paper, near-black ink, cerulean actions, electric purple highlights */
+  --paper: #f6f6fb;
   --card: #ffffff;
-  --ink: #0a0a0a;
-  --mute: #5b6170;
-  --line: #d9dde4;
+  --ink: #0a0a12;
+  --mute: #5b5f70;
+  --line: #dcdce8;
   --accent: #0077a8;
   --on-accent: #ffffff;
-  --rose: #d6115f;
+  --violet: #7c3aed;
   --warn: #c1123f;
-  --hi: #d6115f;
+  --hi: #7c3aed;
+  --glow-1: color-mix(in oklab, #7c3aed 10%, transparent);
+  --glow-2: color-mix(in oklab, #0077a8 8%, transparent);
+  --base-top: #fbfbff;
+  --base-bottom: #f1f1f8;
   color-scheme: light;
 }
 .dark {
-  /* jet black with cerulean blue and neon rose */
-  --paper: #000000;
-  --card: #0c0d10;
-  --ink: #f3f5f8;
-  --mute: #8d94a3;
-  --line: #22252c;
+  /* black gradient with soft electric purple and cerulean glows; pure #000 felt flat */
+  --paper: #080812;
+  --card: #0f0f1c;
+  --ink: #f2f3f8;
+  --mute: #8f93a6;
+  --line: #24243a;
   --accent: #2aa7e0;
-  --on-accent: #000000;
-  --rose: #ff3d8b;
+  --on-accent: #04060c;
+  --violet: #b45cff;
   --warn: #ff5c8a;
-  --hi: #ff3d8b;
+  --hi: #b45cff;
+  --glow-1: color-mix(in oklab, #6d28d9 38%, transparent);
+  --glow-2: color-mix(in oklab, #0e6a96 26%, transparent);
+  --base-top: #080812;
+  --base-bottom: #030306;
   color-scheme: dark;
 }
 
@@ -42,15 +50,24 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-warn: var(--warn);
-  --color-rose: var(--rose);
+  --color-violet: var(--violet);
   --font-display: var(--font-instrument), Georgia, serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 html {
-  background: var(--paper);
+  background: var(--base-bottom);
   color: var(--ink);
+}
+/* fixed so the glows stay put while the long page scrolls under them */
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 700px at 10% -5%, var(--glow-1), transparent 70%),
+    radial-gradient(900px 600px at 95% 25%, var(--glow-2), transparent 70%),
+    linear-gradient(180deg, var(--base-top), var(--base-bottom));
+  background-attachment: fixed;
 }
 body {
   font-family: var(--font-sans);

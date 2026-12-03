@@ -40,7 +40,7 @@ export function Accuracy({ r }: { r: Results }) {
             <li key={k}>
               <div className="flex justify-between text-sm"><span className="capitalize">{k} <span className="text-mute">({v.n} questions)</span></span><span className="tabular-nums">{pct(v.first_try)}%</span></div>
               <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
-                <div data-fill className="h-full origin-left rounded-full" style={{ width: `${pct(v.first_try)}%`, background: "linear-gradient(90deg, var(--accent), var(--rose))" }} />
+                <div data-fill className="h-full origin-left rounded-full" style={{ width: `${pct(v.first_try)}%`, background: "linear-gradient(90deg, var(--accent), var(--violet))" }} />
               </div>
             </li>
           ))}

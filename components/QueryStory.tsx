@@ -59,7 +59,7 @@ export function QueryStory() {
       tl.addLabel("s5");
       at(5);
       tl.from(q("[data-err]"), { opacity: 0, x: -10, duration: 0.3 }, "s5");
-      tl.to(q("[data-err] code"), { textDecorationColor: "var(--rose)", opacity: 0.45, duration: 0.3 }, "s5+=0.4");
+      tl.to(q("[data-err] code"), { textDecorationColor: "var(--warn)", opacity: 0.45, duration: 0.3 }, "s5+=0.4");
       tl.from(q("[data-fix]"), { opacity: 0, x: -10, duration: 0.3 }, "s5+=0.6");
       return tl;
     };
@@ -85,7 +85,7 @@ export function QueryStory() {
           <h2 id="how" className="font-display text-5xl">How it works</h2>
           <div className="relative mt-6 pl-6">
             <span aria-hidden className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px bg-line" />
-            <span aria-hidden data-rail className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px origin-top bg-rose" />
+            <span aria-hidden data-rail className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px origin-top bg-violet" />
             <ol className="grid gap-4">
               {STEPS.map(([t, d], i) => (
                 <li key={t} data-step className="flex gap-3">
@@ -113,7 +113,7 @@ export function QueryStory() {
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3">
             <span data-guard className="inline-flex items-center gap-1.5 font-semibold text-accent"><ShieldCheck size={16} aria-hidden /> Read-only SELECT, allowed</span>
-            <span data-blocked className="inline-flex gap-2 font-mono text-xs text-rose">
+            <span data-blocked className="inline-flex gap-2 font-mono text-xs text-violet">
               {["DROP", "COPY", "ATTACH", "read_csv"].map((k) => <s key={k}>{k}</s>)}
             </span>
           </div>
@@ -129,7 +129,7 @@ export function QueryStory() {
             </tbody>
           </table>
           <div className="grid gap-1 border-t border-line bg-paper/40 px-5 py-3 font-mono text-xs">
-            <p data-err className="text-rose"><code className="line-through decoration-transparent">Error: column &quot;totl&quot; not found</code></p>
+            <p data-err className="text-warn"><code className="line-through decoration-transparent">Error: column &quot;totl&quot; not found</code></p>
             <p data-fix className="text-accent">Sent back to the AI, fixed to &quot;total&quot;, run again</p>
           </div>
         </div>
