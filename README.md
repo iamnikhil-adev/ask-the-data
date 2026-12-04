@@ -272,7 +272,7 @@ The test suite covers SQL guard behaviour and result comparison logic.
 To verify the 40 reference SQL queries against the local Parquet data without calling an AI provider:
 
 ```bash
-npm run eval -- --gold
+node scripts/eval.ts --gold
 ```
 
 To run the full model evaluation and rewrite `eval/results.json`:
