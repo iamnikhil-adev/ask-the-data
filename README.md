@@ -327,6 +327,16 @@ Every push to `main` and every pull request targeting `main` runs the GitHub Act
 
 [View workflow runs](https://github.com/iamnikhil-adev/ask-the-data/actions/workflows/ci.yml).
 
+## ✦ Releases and packages
+
+There is no tagged GitHub release or downloadable application binary published yet. The source of truth is the `main` branch; GitHub's standard source-code archives are available from the [repository page](https://github.com/iamnikhil-adev/ask-the-data).
+
+Ask the Data is a complete Next.js application, not a reusable JavaScript library or SDK. Its `package.json` is marked `private`, so it is not intended to be installed from npm. To run it, clone the repository and follow the local setup steps above.
+
+## ✦ Licensing notes
+
+No project-wide source-code licence is declared at this time. The bundled Chinook dataset carries its own MIT licence in [`public/data/LICENSE.txt`](public/data/LICENSE.txt). The copied CountUp component also retains its upstream React Bits licence notice in [`components/CountUp.tsx`](components/CountUp.tsx). These component and dataset notices are separate from the application's own source-code licensing.
+
 ## ✦ Author
 
 **Nikhil Chandwani** — creator and sole author of Ask the Data.
