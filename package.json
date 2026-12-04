@@ -32,5 +32,21 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  }
+  },
+  "description": "Ask databases questions in plain English. Generate safe, schema-aware SQL with an LLM and execute it locally in the browser with DuckDB-WASM.",
+  "author": "Nikhil Chandwani",
+  "keywords": [
+    "natural-language-to-sql",
+    "text-to-sql",
+    "duckdb",
+    "duckdb-wasm",
+    "data-analytics",
+    "csv",
+    "nextjs",
+    "react",
+    "typescript",
+    "gemini",
+    "groq",
+    "sql-guard"
+  ]
 }
